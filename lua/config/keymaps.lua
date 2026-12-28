@@ -22,12 +22,8 @@ map("n", "<C-Left>", "<cmd>vertical resize -2<cr>", { desc = "Decrease Window Wi
 map("n", "<C-Right>", "<cmd>vertical resize +2<cr>", { desc = "Increase Window Width" })
 
 -- Move Lines
-map("n", "<A-j>", "<cmd>execute 'move .+' . v:count1<cr>==", { desc = "Move Down" })
-map("n", "<A-k>", "<cmd>execute 'move .-' . (v:count1 + 1)<cr>==", { desc = "Move Up" })
 map("i", "<A-j>", "<esc><cmd>m .+1<cr>==gi", { desc = "Move Down" })
 map("i", "<A-k>", "<esc><cmd>m .-2<cr>==gi", { desc = "Move Up" })
-map("v", "<A-j>", ":<C-u>execute \"'<,'>move '>+\" . v:count1<cr>gv=gv", { desc = "Move Down" })
-map("v", "<A-k>", ":<C-u>execute \"'<,'>move '<-\" . (v:count1 + 1)<cr>gv=gv", { desc = "Move Up" })
 
 -- buffers
 map("n", "<S-h>", "<cmd>bprevious<cr>", { desc = "Prev Buffer" })
@@ -222,7 +218,6 @@ keymap("", "<Space>", "<Nop>", "Leader key")
 -- Modes: n = normal, i = insert, v = visual, x = visual block, t = terminal, c = command
 
 -- Normal --
-keymap("n", "<leader>f", ":lua vim.lsp.buf.format{async=true}<cr>", "Format buffer (LSP, async)")
 keymap("n", "<leader>sv", ":source $MYVIMRC<cr>", "Source init.lua")
 
 -- Better window navigation
@@ -259,17 +254,13 @@ keymap("i", "<C-o>", "<ESC>o", "New line below")
 keymap("v", "<", "<gv", "Indent left (keep selection)")
 keymap("v", ">", ">gv", "Indent right (keep selection)")
 
--- Move text up and down
-keymap("v", "<A-j>", ":m .+1<CR>==", "Move line down")
-keymap("v", "<A-k>", ":m .-2<CR>==", "Move line up")
+-- Paste without overwriting the register
 keymap("v", "p", '"_dP', "Paste without overwriting register")
 
 -- Visual Block --
 -- Move text up and down
 keymap("x", "J", ":move '>+1<CR>gv-gv", "Move selection down")
 keymap("x", "K", ":move '<-2<CR>gv-gv", "Move selection up")
-keymap("x", "<A-j>", ":move '>+1<CR>gv-gv", "Move selection down")
-keymap("x", "<A-k>", ":move '<-2<CR>gv-gv", "Move selection up")
 
 -- Terminal --
 -- Better terminal navigation
@@ -294,6 +285,6 @@ vim.keymap.set("n", "<C-g>", function()
 end, { desc = "Copy relative path to clipboard" })
 
 -- Toggle markview rendering (markdown / asciidoc)
-vim.keymap.set("n", "<leader>m", function()
+vim.keymap.set("n", "<leader>um", function()
   require("util.adoc").toggle()
 end, { desc = "Toggle Markview" })

@@ -239,6 +239,26 @@ return {
         },
       },
       routes = {
+        -- copy every error message / error notification to the clipboard (never swallows the message).
+        -- The error check lives inside `cond`: noice evaluates filter keys in arbitrary order, so a
+        -- separate `any` could run after `cond` and let every message overwrite the clipboard.
+        {
+          filter = {
+            cond = function(message)
+              local is_error = message.level == "error"
+                or vim.tbl_contains({ "emsg", "echoerr", "lua_error", "rpc_error" }, message.kind)
+              if is_error then
+                local text = message:content()
+                if text and text ~= "" then
+                  vim.schedule(function()
+                    pcall(vim.fn.setreg, "+", text)
+                  end)
+                end
+              end
+              return false -- fall through to the normal routes
+            end,
+          },
+        },
         {
           filter = {
             event = "msg_show",
@@ -360,7 +380,7 @@ return {
             { icon = " ", key = "r", desc = "Recent Files", action = ":lua Snacks.dashboard.pick('oldfiles')" },
             { icon = " ", key = "p", desc = "Projects", action = ":lua Snacks.picker.projects()" },
             { icon = " ", key = "c", desc = "Config", action = ":lua Snacks.dashboard.pick('files', {cwd = vim.fn.stdpath('config')})" },
-            { icon = " ", key = "k", desc = "Keybinds", action = ":lua Util.keybinds()" },
+            { icon = " ", key = "b", desc = "Keybinds", action = ":lua Util.keybinds()" },
             { icon = " ", key = "s", desc = "Restore Session", section = "session" },
             { icon = "󰒲 ", key = "l", desc = "Lazy", action = ":Lazy" },
             { icon = " ", key = "q", desc = "Quit", action = ":qa" },
