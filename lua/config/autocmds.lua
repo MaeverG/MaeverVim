@@ -51,12 +51,8 @@ vim.api.nvim_create_autocmd("FileType", {
     "checkhealth",
     "dbout",
     "gitsigns-blame",
-    "grug-far",
     "help",
     "lspinfo",
-    "neotest-output",
-    "neotest-output-panel",
-    "neotest-summary",
     "notify",
     "qf",
     "spectre_panel",
@@ -115,25 +111,5 @@ vim.api.nvim_create_autocmd({ "BufWritePre" }, {
     end
     local file = vim.uv.fs_realpath(event.match) or event.match
     vim.fn.mkdir(vim.fn.fnamemodify(file, ":p:h"), "p")
-  end,
-})
-
--- My autocmds
-
--- extra asciidoc rendering (sub/superscript, definition lists, tables)
-vim.api.nvim_create_autocmd("FileType", {
-  group = augroup("adoc_extras"),
-  pattern = "asciidoc",
-  callback = function(ev)
-    require("util.adoc").attach(ev.buf)
-  end,
-})
-
--- `ib` selects the code span / fenced block under the cursor
-vim.api.nvim_create_autocmd("FileType", {
-  group = augroup("code_textobject"),
-  pattern = { "asciidoc", "markdown" },
-  callback = function(ev)
-    require("util.codeobj").attach(ev.buf)
   end,
 })
