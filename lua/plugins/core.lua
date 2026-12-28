@@ -18,8 +18,6 @@ return {
     opts = {
       bigfile = { enabled = true },
       quickfile = { enabled = true },
-      scroll = { enabled = true }, -- animated scrolling
-      image = { enabled = true }, -- inline images in markdown (needs ImageMagick + a supporting terminal)
       terminal = {
         win = {
           keys = {
@@ -33,34 +31,10 @@ return {
         },
       },
     },
-    config = function(_, opts)
-      local notify = vim.notify
-      require("snacks").setup(opts)
-      -- HACK: restore vim.notify after snacks setup and let noice.nvim take over
-      -- this is needed to have early notifications show up in noice history
-      if Util.has("noice.nvim") then
-        vim.notify = notify
-      end
-    end,
     -- stylua: ignore
     keys = {
       { "<leader>.",  function() Snacks.scratch() end, desc = "Toggle Scratch Buffer" },
       { "<leader>S",  function() Snacks.scratch.select() end, desc = "Select Scratch Buffer" },
-      { "<leader>dps", function() Snacks.profiler.scratch() end, desc = "Profiler Scratch Buffer" },
-    },
-  },
-
-  -- Session management: restore through these keys
-  {
-    "folke/persistence.nvim",
-    event = "BufReadPre",
-    opts = {},
-    -- stylua: ignore
-    keys = {
-      { "<leader>qs", function() require("persistence").load() end, desc = "Restore Session" },
-      { "<leader>qS", function() require("persistence").select() end,desc = "Select Session" },
-      { "<leader>ql", function() require("persistence").load({ last = true }) end, desc = "Restore Last Session" },
-      { "<leader>qd", function() require("persistence").stop() end, desc = "Don't Save Current Session" },
     },
   },
 

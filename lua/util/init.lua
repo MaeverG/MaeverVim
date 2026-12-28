@@ -7,7 +7,6 @@ local LazyUtil = require("lazy.core.util")
 ---@field root util.root
 ---@field terminal util.terminal
 ---@field format util.format
----@field lualine util.lualine
 ---@field mini util.mini
 ---@field pick util.pick
 ---@field cmp util.cmp

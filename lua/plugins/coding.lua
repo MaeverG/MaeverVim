@@ -61,6 +61,23 @@ return {
     end,
   },
 
+  -- gsa/gsd/gsr/gsf/gsF/gsh/gsn
+  {
+    "nvim-mini/mini.surround",
+    event = "VeryLazy",
+    opts = {
+      mappings = {
+        add = "gsa",
+        delete = "gsd",
+        find = "gsf",
+        find_left = "gsF",
+        highlight = "gsh",
+        replace = "gsr",
+        update_n_lines = "gsn",
+      },
+    },
+  },
+
   -- Configures LuaLS to support auto-completion and type checking
   -- while editing your Neovim configuration.
   {
