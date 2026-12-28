@@ -469,7 +469,7 @@ function M.help()
   local buf = vim.api.nvim_create_buf(false, true)
   vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
   for l in pairs(shifted) do
-    vim.api.nvim_buf_add_highlight(buf, ns, "Title", l - 1, 0, -1)
+    vim.api.nvim_buf_set_extmark(buf, ns, l - 1, 0, { line_hl_group = "Title" })
   end
   vim.bo[buf].modifiable = false
   vim.bo[buf].bufhidden = "wipe"
@@ -486,7 +486,7 @@ function M.help()
   })
   vim.wo[win].conceallevel = 0
   for _, k in ipairs({ "q", "<Esc>", "<leader>md" }) do
-    vim.keymap.set("n", k, "<cmd>close<cr>", { buffer = buf, nowait = true })
+    vim.keymap.set("n", k, "<cmd>close<cr>", { buf = buf, nowait = true, desc = "Close window" })
   end
 end
 
@@ -514,7 +514,7 @@ function M.attach(buf)
   vim.opt_local.foldlevel = 99
 
   local function map(mode, lhs, rhs, desc)
-    vim.keymap.set(mode, lhs, rhs, { buffer = buf, silent = true, desc = desc })
+    vim.keymap.set(mode, lhs, rhs, { buf = buf, silent = true, desc = desc })
   end
   map("n", "]]", function()
     M.jump_heading(1)

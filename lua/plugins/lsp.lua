@@ -20,9 +20,11 @@ return {
             spacing = 4,
             source = "if_many",
             prefix = "●",
+            current_line = false, -- cursor line is shown via virtual_lines below
             -- this will set set the prefix to a function that returns the diagnostics icon based on the severity
             -- prefix = "icons",
           },
+          virtual_lines = { current_line = true },
           severity_sort = true,
           signs = {
             text = {
@@ -87,7 +89,7 @@ return {
               { "<c-k>", function() return vim.lsp.buf.signature_help() end, mode = "i", desc = "Signature Help", has = "signatureHelp" },
               { "<leader>ca", vim.lsp.buf.code_action, desc = "Code Action", mode = { "n", "x" }, has = "codeAction" },
               { "<leader>cc", vim.lsp.codelens.run, desc = "Run Codelens", mode = { "n", "x" }, has = "codeLens" },
-              { "<leader>cC", vim.lsp.codelens.refresh, desc = "Refresh & Display Codelens", mode = { "n" }, has = "codeLens" },
+              { "<leader>cC", function() vim.lsp.codelens.enable(not vim.lsp.codelens.is_enabled()) end, desc = "Toggle Codelens", mode = { "n" }, has = "codeLens" },
               { "<leader>cR", function() Snacks.rename.rename_file() end, desc = "Rename File", mode ={"n"}, has = { "workspace/didRenameFiles", "workspace/willRenameFiles" } },
               { "<leader>cr", vim.lsp.buf.rename, desc = "Rename", has = "rename" },
               { "<leader>cA", Util.lsp.action.source, desc = "Source Action", has = "codeAction" },
@@ -185,13 +187,7 @@ return {
 
       -- code lens
       if opts.codelens.enabled and vim.lsp.codelens then
-        Snacks.util.lsp.on({ method = "textDocument/codeLens" }, function(buffer)
-          vim.lsp.codelens.refresh()
-          vim.api.nvim_create_autocmd({ "BufEnter", "CursorHold", "InsertLeave" }, {
-            buffer = buffer,
-            callback = vim.lsp.codelens.refresh,
-          })
-        end)
+        vim.lsp.codelens.enable(true)
       end
 
       -- diagnostics

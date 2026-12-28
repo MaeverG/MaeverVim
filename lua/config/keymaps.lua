@@ -123,7 +123,11 @@ local diagnostic_goto = function(next, severity)
     vim.diagnostic.jump({
       count = (next and 1 or -1) * vim.v.count1,
       severity = severity and vim.diagnostic.severity[severity] or nil,
-      float = true,
+      on_jump = function(d, bufnr)
+        if d then
+          vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false })
+        end
+      end,
     })
   end
 end
@@ -274,13 +278,13 @@ keymap("t", "<C-j>", "<C-\\><C-N><C-w>j", "Go to lower window")
 keymap("t", "<C-k>", "<C-\\><C-N><C-w>k", "Go to upper window")
 keymap("t", "<C-l>", "<C-\\><C-N><C-w>l", "Go to right window")
 
--- Telescope
-local builtin = require("telescope.builtin")
-vim.keymap.set("n", "<leader>ff", builtin.find_files, { desc = "Telescope find files" })
-vim.keymap.set("n", "<leader>fg", builtin.live_grep, { desc = "Telescope live grep" })
-vim.keymap.set("n", "<leader>fb", builtin.buffers, { desc = "Telescope buffers" })
-vim.keymap.set("n", "<leader>fh", builtin.help_tags, { desc = "Telescope help tags" })
-vim.keymap.set("n", "<leader>fk", builtin.keymaps, { desc = "Telescope help tags" })
+-- Picker extras (the rest live in plugins/snacks_picker.lua)
+vim.keymap.set("n", "<leader>fh", function() Snacks.picker.help() end, { desc = "Help Pages" })
+vim.keymap.set("n", "<leader>fk", function() Snacks.picker.keymaps() end, { desc = "Keymaps" })
+
+-- Card helpers
+vim.keymap.set("n", "<leader>ct", [[02f lvg_"+y]], { desc = "Copy card title" })
+vim.keymap.set("n", "<leader>cb", [[jV/^## <CR>k"+y:noh<CR>]], { desc = "Copy card body" })
 
 -- Ctrl - g shows and copies relative path
 vim.keymap.set("n", "<C-g>", function()

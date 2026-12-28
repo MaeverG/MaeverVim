@@ -80,7 +80,7 @@ function M.attach(buf)
         end
         require("mini.ai").select_textobject("i", "b", { vis_mode = vis_mode })
       end
-    end, { buffer = buf, desc = "Inside code span/block (or brackets)" })
+    end, { buf = buf, desc = "Inside code span/block (or brackets)" })
   end
 end
 

@@ -475,7 +475,7 @@ function M.attach(buf)
   for _, key in ipairs({ "j", "k", "<CR>" }) do
     vim.keymap.set("n", key, function()
       return toc_key(buf, key) or ((vim.v.count > 0 and vim.v.count or "") .. key)
-    end, { buffer = buf, expr = true, desc = "Asciidoc TOC navigation" })
+    end, { buf = buf, expr = true, desc = "Asciidoc TOC navigation" })
   end
   -- keep the rendered table (and its concealed source lines) visible under the cursor in normal mode
   local function conceal_cursor()
@@ -510,7 +510,7 @@ function M.attach(buf)
         end
       end
       vim.cmd(("normal! %d%s"):format(vertical_distance(buf, key, vim.v.count1), key))
-    end, { buffer = buf, desc = "Table cell / cursor motion" })
+    end, { buf = buf, desc = "Table cell / cursor motion" })
   end
 
   -- yy on a table cell yanks just that cell
@@ -523,7 +523,7 @@ function M.attach(buf)
     else
       vim.cmd(('normal! "%s%dyy'):format(reg, vim.v.count1))
     end
-  end, { buffer = buf, desc = "Yank table cell / line" })
+  end, { buf = buf, desc = "Yank table cell / line" })
   M.refresh(buf)
 end
 

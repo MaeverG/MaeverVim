@@ -22,15 +22,6 @@ return {
     end,
   },
 
-  -- Improves comment syntax, lets Neovim handle multiple
-  -- types of comments for a single language, and relaxes rules
-  -- for uncommenting.
-  {
-    "folke/ts-comments.nvim",
-    event = "VeryLazy",
-    opts = {},
-  },
-
   -- Extends the a & i text objects, this adds the ability to select
   -- arguments, function calls, text within quotes and brackets, and to
   -- repeat those selections to select an outer text object.

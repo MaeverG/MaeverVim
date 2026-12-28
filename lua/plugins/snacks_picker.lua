@@ -24,6 +24,47 @@ return {
     "folke/snacks.nvim",
     opts = {
       picker = {
+        sources = {
+          -- wider list, narrower preview; desc right after the key, rhs/file dropped
+          keymaps = {
+            layout = {
+              layout = {
+                box = "horizontal",
+                width = 0.9,
+                min_width = 120,
+                height = 0.8,
+                {
+                  box = "vertical",
+                  border = true,
+                  title = "{title} {live} {flags}",
+                  { win = "input", height = 1, border = "bottom" },
+                  { win = "list", border = "none" },
+                },
+                { win = "preview", title = "{preview}", border = true, width = 0.4 },
+              },
+            },
+            format = function(item, picker)
+              local k = item.item
+              local a = Snacks.picker.util.align
+              local ret = {} ---@type snacks.picker.Highlight[]
+              local ok, Icons = pcall(require, "which-key.icons")
+              local icon, hl
+              if ok then
+                icon, hl = Icons.get({ keymap = k, desc = k.desc })
+              end
+              ret[#ret + 1] = icon and { a(icon, 3), hl } or { "   " }
+              ret[#ret + 1] = { k.mode, "SnacksPickerKeymapMode" }
+              ret[#ret + 1] = { " " }
+              ret[#ret + 1] = { a(Snacks.util.normkey(k.lhs), 24), "SnacksPickerKeymapLhs" }
+              ret[#ret + 1] = { " " }
+              if k.buffer and k.buffer > 0 then
+                ret[#ret + 1] = { "buf ", "SnacksPickerBufNr" }
+              end
+              ret[#ret + 1] = { k.desc or "", "SnacksPickerKeymapRhs" }
+              return ret
+            end,
+          },
+        },
         win = {
           input = {
             keys = {
@@ -38,7 +79,7 @@ return {
           ---@param p snacks.Picker
           toggle_cwd = function(p)
             local root = Util.root({ buf = p.input.filter.current_buf, normalize = true })
-            local cwd = vim.fs.normalize((vim.uv or vim.loop).cwd() or ".")
+            local cwd = vim.fs.normalize(vim.uv.cwd() or ".")
             local current = p:cwd()
             p:set_cwd(current == root and cwd or root)
             p:find()
@@ -157,50 +198,6 @@ return {
       { "<leader>st", function() Snacks.picker.todo_comments() end, desc = "Todo" },
       { "<leader>sT", function () Snacks.picker.todo_comments({ keywords = { "TODO", "FIX", "FIXME" } }) end, desc = "Todo/Fix/Fixme" },
     },
-  },
-  {
-    "goolord/alpha-nvim",
-    optional = true,
-    opts = function(_, dashboard)
-      local button = dashboard.button("p", " " .. " Projects", [[<cmd> lua Snacks.picker.projects() <cr>]])
-      button.opts.hl = "AlphaButtons"
-      button.opts.hl_shortcut = "AlphaShortcut"
-      table.insert(dashboard.section.buttons.val, 4, button)
-    end,
-  },
-  {
-    "nvim-mini/mini.starter",
-    optional = true,
-    opts = function(_, opts)
-      local items = {
-        {
-          name = "Projects",
-          action = [[lua Snacks.picker.projects()]],
-          section = string.rep(" ", 22) .. "Telescope",
-        },
-      }
-      vim.list_extend(opts.items, items)
-    end,
-  },
-  {
-    "nvimdev/dashboard-nvim",
-    optional = true,
-    opts = function(_, opts)
-      if not vim.tbl_get(opts, "config", "center") then
-        return
-      end
-      local projects = {
-        action = "lua Snacks.picker.projects()",
-        desc = " Projects",
-        icon = " ",
-        key = "p",
-      }
-
-      projects.desc = projects.desc .. string.rep(" ", 43 - #projects.desc)
-      projects.key_format = "  %s"
-
-      table.insert(opts.config.center, 3, projects)
-    end,
   },
   {
     "folke/flash.nvim",
